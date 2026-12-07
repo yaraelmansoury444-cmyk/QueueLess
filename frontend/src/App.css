@@ -182,3 +182,15 @@
     border-right-color: var(--border);
   }
 }
+
+/* Header and auth forms */
+.site-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; border-bottom: 1px solid var(--border); }
+.site-header .brand { font-weight: 700; font-size: 1.2rem; text-decoration: none; color: var(--text-h); }
+.site-header nav { display: flex; gap: 16px; align-items: center; }
+.user-name { font-weight: 600; color: var(--text-h); }
+main { padding: 24px; max-width: 900px; margin: 0 auto; text-align: left; }
+.auth-form { display: flex; flex-direction: column; gap: 12px; max-width: 360px; margin: 0 auto; }
+.auth-form label { display: flex; flex-direction: column; gap: 4px; }
+.auth-form input, .auth-form select { padding: 8px; font: inherit; border: 1px solid var(--border); border-radius: 6px; }
+.auth-form button { padding: 10px; font: inherit; cursor: pointer; }
+.error { color: #c0392b; }
