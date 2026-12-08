@@ -194,3 +194,8 @@ main { padding: 24px; max-width: 900px; margin: 0 auto; text-align: left; }
 .auth-form input, .auth-form select { padding: 8px; font: inherit; border: 1px solid var(--border); border-radius: 6px; }
 .auth-form button { padding: 10px; font: inherit; cursor: pointer; }
 .error { color: #c0392b; }
+
+/* Queue management */
+.queue-list { list-style: none; padding: 0; }
+.queue-item { display: flex; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.queue-number { font-weight: 700; color: var(--text-h); min-width: 40px; }

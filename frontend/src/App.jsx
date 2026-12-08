@@ -4,6 +4,8 @@ import Header from "./components/Header.jsx";
 import Home from "./pages/Home.jsx";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import QueueManagement from "./pages/QueueManagement.jsx";
 
 // Each use case adds its pages as routes here.
 // Use <ProtectedRoute> (components/ProtectedRoute.jsx) for pages that need login.
@@ -17,6 +19,10 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route
+              path="/queue"
+              element={<ProtectedRoute role="businessOwner"><QueueManagement /></ProtectedRoute>}
+            />
           </Routes>
         </main>
       </BrowserRouter>
