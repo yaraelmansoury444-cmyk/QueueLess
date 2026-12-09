@@ -199,3 +199,12 @@ main { padding: 24px; max-width: 900px; margin: 0 auto; text-align: left; }
 .queue-list { list-style: none; padding: 0; }
 .queue-item { display: flex; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 8px; flex-wrap: wrap; }
 .queue-number { font-weight: 700; color: var(--text-h); min-width: 40px; }
+
+/* My bookings */
+.booking-list { list-style: none; padding: 0; }
+.booking-item { padding: 12px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 10px; }
+.booking-item p { margin: 4px 0; }
+.booking-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.status { font-weight: 600; text-transform: capitalize; }
+.status-cancelled { color: #c0392b; }
+.status-completed { color: #2e7d32; }
