@@ -225,3 +225,23 @@ button:disabled { background: #cbd5e1; color: #475569; cursor: not-allowed; }
 /* ---------- Booking management: no-show status ---------- */
 .status-no-show { background: #f1f5f9; color: #334155; }
 main > div > h3 + .booking-list { margin-top: 8px; }
+
+/* ---------- Queue management: day picker, day stats, row buttons ---------- */
+.queue-controls { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.queue-controls label { display: flex; align-items: center; gap: 8px; }
+.queue-controls select, .queue-controls input { width: auto; min-width: 180px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 8px 0 16px; }
+.stats div {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  text-align: center;
+}
+.stats strong { display: block; font-size: 1.5rem; color: var(--brand); }
+.stats span { font-size: 0.85rem; }
+.row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.row-actions button { padding: 6px 12px; font-size: 0.9rem; }
+@media (max-width: 600px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+}
