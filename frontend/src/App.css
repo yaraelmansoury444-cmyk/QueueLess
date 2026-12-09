@@ -216,3 +216,8 @@ main > div:has(> #project-name) p:last-child { font-size: 1.05rem; margin-top: 1
 button.secondary { background: transparent; color: var(--text-h); border: 1px solid var(--border); }
 button.secondary:hover { background: #f1f5f9; }
 .form-buttons button.secondary { color: var(--text-h); border-color: var(--border); }
+
+/* ---------- Queue booking: day picker, disabled buttons ---------- */
+.date-picker { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; }
+.date-picker input { width: auto; }
+button:disabled { background: #cbd5e1; color: #475569; cursor: not-allowed; }
