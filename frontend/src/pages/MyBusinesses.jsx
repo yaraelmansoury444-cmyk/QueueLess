@@ -48,6 +48,17 @@ function MyBusinesses() {
     }
   }
 
+  async function toggleQueue(id) {
+    setError("");
+    try {
+      const updated = await api(`/businesses/${id}/queue`, { method: "PATCH" });
+      setMessage(updated.isQueueOpen ? "Queue opened" : "Queue closed");
+      loadBusinesses();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   async function deleteBusiness(id) {
     if (!window.confirm("Delete this business?")) return;
     setError("");
@@ -86,13 +97,26 @@ function MyBusinesses() {
               />
             ) : (
               <>
-                <h3>{business.name}</h3>
+                <h3>
+                  {business.name}{" "}
+                  <span className={`badge ${business.isQueueOpen !== false ? "badge-open" : "badge-closed"}`}>
+                    {business.isQueueOpen !== false ? "Queue open" : "Queue closed"}
+                  </span>
+                </h3>
                 <p>{business.category} · {business.location}</p>
                 {business.openingHours && <p>Open: {business.openingHours}</p>}
+                {business.services && business.services.length > 0 && <p>Services: {business.services.join(", ")}</p>}
+                <p>
+                  About {business.avgServiceMinutes || 10} min per customer
+                  {business.maxQueueSize ? ` · max ${business.maxQueueSize} bookings per day` : ""}
+                </p>
                 {business.description && <p>{business.description}</p>}
                 <div className="form-buttons">
                   <button onClick={() => setEditingId(business._id)}>Edit</button>
                   <button onClick={() => deleteBusiness(business._id)}>Delete</button>
+                  <button className="secondary" onClick={() => toggleQueue(business._id)}>
+                    {business.isQueueOpen !== false ? "Close queue" : "Open queue"}
+                  </button>
                 </div>
               </>
             )}

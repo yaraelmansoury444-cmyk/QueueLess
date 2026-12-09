@@ -4,6 +4,7 @@ const {
   getBusiness,
   createBusiness,
   updateBusiness,
+  toggleQueue,
   deleteBusiness
 } = require("../controllers/businessController");
 const { protect, onlyBusinessOwner } = require("../middleware/auth");
@@ -17,6 +18,7 @@ router.get("/mine", getMyBusinesses);
 router.get("/:id", getBusiness);
 router.post("/", createBusiness);
 router.put("/:id", updateBusiness);
+router.patch("/:id/queue", toggleQueue);
 router.delete("/:id", deleteBusiness);
 
 module.exports = router;
