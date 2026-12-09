@@ -8,6 +8,7 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import QueueManagement from "./pages/QueueManagement.jsx";
 import MyBookings from "./pages/MyBookings.jsx";
 import MyBusinesses from "./pages/MyBusinesses.jsx";
+import BookQueue from "./pages/BookQueue.jsx";
 
 // Each use case adds its pages as routes here.
 // Use <ProtectedRoute> (components/ProtectedRoute.jsx) for pages that need login.
@@ -21,6 +22,10 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route
+              path="/book"
+              element={<ProtectedRoute role="customer"><BookQueue /></ProtectedRoute>}
+            />
             <Route
               path="/my-businesses"
               element={<ProtectedRoute role="businessOwner"><MyBusinesses /></ProtectedRoute>}

@@ -217,3 +217,9 @@ main { padding: 24px; max-width: 900px; margin: 0 auto; text-align: left; }
 .business-form label { display: flex; flex-direction: column; gap: 4px; }
 .business-form input, .business-form textarea { padding: 8px; font: inherit; border: 1px solid var(--border); border-radius: 6px; }
 .form-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Queue booking */
+.search-form { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+.search-form input { flex: 1; min-width: 200px; padding: 8px; font: inherit; border: 1px solid var(--border); border-radius: 6px; }
+.confirmation { padding: 12px; border: 2px solid #2e7d32; border-radius: 6px; margin: 12px 0; }
+.confirmation p { margin: 4px 0; }

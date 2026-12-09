@@ -16,6 +16,7 @@ function Header() {
       <nav>
         {user ? (
           <>
+            {user.role === "customer" && <Link to="/book">Book</Link>}
             {user.role === "customer" && <Link to="/my-bookings">My bookings</Link>}
             {user.role === "businessOwner" && <Link to="/my-businesses">My businesses</Link>}
             {user.role === "businessOwner" && <Link to="/queue">Queue</Link>}
