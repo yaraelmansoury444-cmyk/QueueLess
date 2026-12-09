@@ -208,3 +208,12 @@ main { padding: 24px; max-width: 900px; margin: 0 auto; text-align: left; }
 .status { font-weight: 600; text-transform: capitalize; }
 .status-cancelled { color: #c0392b; }
 .status-completed { color: #2e7d32; }
+
+/* My businesses */
+.business-list { list-style: none; padding: 0; }
+.business-item { padding: 12px; border: 1px solid var(--border); border-radius: 6px; margin: 10px 0; }
+.business-item h3, .business-item p { margin: 4px 0; }
+.business-form { display: flex; flex-direction: column; gap: 10px; max-width: 480px; margin: 12px 0; }
+.business-form label { display: flex; flex-direction: column; gap: 4px; }
+.business-form input, .business-form textarea { padding: 8px; font: inherit; border: 1px solid var(--border); border-radius: 6px; }
+.form-buttons { display: flex; gap: 8px; flex-wrap: wrap; }

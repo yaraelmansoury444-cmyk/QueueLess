@@ -17,6 +17,7 @@ function Header() {
         {user ? (
           <>
             {user.role === "customer" && <Link to="/my-bookings">My bookings</Link>}
+            {user.role === "businessOwner" && <Link to="/my-businesses">My businesses</Link>}
             {user.role === "businessOwner" && <Link to="/queue">Queue</Link>}
             <span className="user-name">{user.name}</span>
             <button onClick={handleLogout}>Log out</button>
