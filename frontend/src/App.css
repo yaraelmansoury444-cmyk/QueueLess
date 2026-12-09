@@ -221,3 +221,7 @@ button.secondary:hover { background: #f1f5f9; }
 .date-picker { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; }
 .date-picker input { width: auto; }
 button:disabled { background: #cbd5e1; color: #475569; cursor: not-allowed; }
+
+/* ---------- Booking management: no-show status ---------- */
+.status-no-show { background: #f1f5f9; color: #334155; }
+main > div > h3 + .booking-list { margin-top: 8px; }

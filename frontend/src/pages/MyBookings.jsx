@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
+import { todayInCairo, addDays, formatDay, MAX_DAYS_AHEAD } from "../dates.js";
 
-// Turns a date into the "YYYY-MM-DD" text that <input type="date"> needs.
-function toInputDate(date) {
-  return new Date(date).toISOString().slice(0, 10);
-}
+const REFRESH_EVERY_MS = 15000; // 15 seconds
 
 function MyBookings() {
   const [bookings, setBookings] = useState([]);
@@ -21,24 +19,30 @@ function MyBookings() {
     }
   }
 
-  // Load the bookings once when the page opens.
+  // Load the bookings when the page opens, then again every 15 seconds
+  // so the position and waiting time stay up to date. Stop when the page closes.
   useEffect(() => {
-    api("/my-bookings")
-      .then(setBookings)
-      .catch((err) => setError(err.message));
+    function refresh() {
+      api("/my-bookings")
+        .then(setBookings)
+        .catch((err) => setError(err.message));
+    }
+    refresh();
+    const timer = setInterval(refresh, REFRESH_EVERY_MS);
+    return () => clearInterval(timer);
   }, []);
 
   function startEditing(booking) {
     setEditingId(booking._id);
-    setNewDate(toInputDate(booking.bookingDate));
+    setNewDate(booking.queueDate);
   }
 
   async function saveDate(bookingId) {
     setError("");
     try {
-      await api(`/my-bookings/${bookingId}`, { method: "PATCH", body: { bookingDate: newDate } });
+      const moved = await api(`/my-bookings/${bookingId}`, { method: "PATCH", body: { queueDate: newDate } });
       setEditingId(null);
-      setMessage("Booking updated");
+      setMessage(`Moved to ${formatDay(moved.queueDate)}. Your new queue number is #${moved.queueNumber}.`);
       loadBookings();
     } catch (err) {
       setError(err.message);
@@ -69,21 +73,38 @@ function MyBookings() {
     }
   }
 
+  const today = todayInCairo();
+  const active = bookings.filter((b) => b.status === "waiting" || b.status === "serving");
+  const history = bookings.filter((b) => b.status !== "waiting" && b.status !== "serving");
+
+  // The business name, even if the business was deleted later.
+  const businessName = (booking) => (booking.business && booking.business.name) || booking.businessName || "Business removed";
+
   return (
     <div>
       <h2>My bookings</h2>
       {message && <p>{message}</p>}
       {error && <p className="error">{error}</p>}
-      {bookings.length === 0 && <p>You have no bookings yet.</p>}
 
+      <h3>Active</h3>
+      {active.length === 0 && <p>You have no active bookings.</p>}
       <ul className="booking-list">
-        {bookings.map((booking) => (
+        {active.map((booking) => (
           <li key={booking._id} className="booking-item">
             <div>
-              <strong>{booking.business?.name || "Business removed"}</strong>
-              <p>Queue number: #{booking.queueNumber}</p>
+              <strong>{businessName(booking)}</strong>
+              <p>Day: {formatDay(booking.queueDate)}</p>
+              <p>Queue number: <strong>#{booking.queueNumber}</strong></p>
               <p>Status: <span className={`status status-${booking.status}`}>{booking.status}</span></p>
-              <p>Date: {new Date(booking.bookingDate).toLocaleDateString()}</p>
+              {booking.status === "serving" ? (
+                <p><strong>It's your turn now!</strong></p>
+              ) : (
+                <>
+                  <p>Now serving: {booking.nowServing ? `#${booking.nowServing}` : "nobody yet"}</p>
+                  <p>People ahead: {booking.peopleAhead}</p>
+                  <p>Estimated wait: ~{booking.estimatedWaitingTime} min</p>
+                </>
+              )}
             </div>
 
             {booking.status === "waiting" && editingId !== booking._id && (
@@ -95,17 +116,37 @@ function MyBookings() {
 
             {editingId === booking._id && (
               <div className="booking-actions">
-                <input type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)} />
+                <input
+                  type="date"
+                  value={newDate}
+                  min={today}
+                  max={addDays(today, MAX_DAYS_AHEAD)}
+                  onChange={(e) => setNewDate(e.target.value)}
+                />
                 <button onClick={() => saveDate(booking._id)}>Save</button>
                 <button onClick={() => setEditingId(null)}>Back</button>
               </div>
             )}
+          </li>
+        ))}
+      </ul>
 
-            {(booking.status === "cancelled" || booking.status === "completed") && (
-              <div className="booking-actions">
-                <button onClick={() => removeBooking(booking._id)}>Remove</button>
-              </div>
-            )}
+      <h3>History</h3>
+      {history.length === 0 && <p>No past bookings yet.</p>}
+      <ul className="booking-list">
+        {history.map((booking) => (
+          <li key={booking._id} className="booking-item">
+            <div>
+              <strong>{businessName(booking)}</strong>
+              <p>Day: {formatDay(booking.queueDate)} · Queue number #{booking.queueNumber}</p>
+              <p>
+                Status: <span className={`status status-${booking.status}`}>{booking.status}</span>
+                {booking.cancelledBy === "owner" && " (by the business)"}
+              </p>
+            </div>
+            <div className="booking-actions">
+              <button onClick={() => removeBooking(booking._id)}>Remove from history</button>
+            </div>
           </li>
         ))}
       </ul>
