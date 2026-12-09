@@ -13,7 +13,11 @@ export function AuthProvider({ children }) {
     if (!localStorage.getItem("token")) return;
     api("/auth/me")
       .then((data) => setUser(data.user))
-      .catch(() => localStorage.removeItem("token"))
+      .catch((err) => {
+        // Only forget the token if the server says it is invalid (401).
+        // A network error (server not started yet) should not log the user out.
+        if (err.status === 401) localStorage.removeItem("token");
+      })
       .finally(() => setLoading(false));
   }, []);
 

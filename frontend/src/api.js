@@ -14,7 +14,9 @@ export async function api(path, { method = "GET", body } = {}) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.message || `Request failed (${res.status})`);
+    const error = new Error(data.message || `Request failed (${res.status})`);
+    error.status = res.status; // e.g. 401 = not logged in, 409 = conflict
+    throw error;
   }
   return data;
 }
