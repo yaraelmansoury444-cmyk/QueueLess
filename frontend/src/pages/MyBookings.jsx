@@ -74,8 +74,11 @@ function MyBookings() {
   }
 
   const today = todayInCairo();
-  const active = bookings.filter((b) => b.status === "waiting" || b.status === "serving");
-  const history = bookings.filter((b) => b.status !== "waiting" && b.status !== "serving");
+  // Active = still waiting or being served, today or on a later day.
+  // A waiting booking whose day has passed has expired, so it moves to History.
+  const isActive = (b) => (b.status === "waiting" || b.status === "serving") && b.queueDate >= today;
+  const active = bookings.filter(isActive);
+  const history = bookings.filter((b) => !isActive(b));
 
   // The business name, even if the business was deleted later.
   const businessName = (booking) => (booking.business && booking.business.name) || booking.businessName || "Business removed";
@@ -139,10 +142,14 @@ function MyBookings() {
             <div>
               <strong>{businessName(booking)}</strong>
               <p>Day: {formatDay(booking.queueDate)} · Queue number #{booking.queueNumber}</p>
-              <p>
-                Status: <span className={`status status-${booking.status}`}>{booking.status}</span>
-                {booking.cancelledBy === "owner" && " (by the business)"}
-              </p>
+              {booking.status === "waiting" || booking.status === "serving" ? (
+                <p>Status: <span className="status status-no-show">expired</span> (the day has passed)</p>
+              ) : (
+                <p>
+                  Status: <span className={`status status-${booking.status}`}>{booking.status}</span>
+                  {booking.cancelledBy === "owner" && " (by the business)"}
+                </p>
+              )}
             </div>
             <div className="booking-actions">
               <button onClick={() => removeBooking(booking._id)}>Remove from history</button>

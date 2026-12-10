@@ -1,10 +1,15 @@
 const mongoose = require("mongoose");
 const Booking = require("../models/Booking");
 const Business = require("../models/Business");
-const { checkBookingDate } = require("../utils/dates");
+const { checkBookingDate, todayInCairo } = require("../utils/dates");
 const { takeQueueNumber, checkCanJoinQueue, withQueueInfo, isDuplicateKeyError } = require("../utils/queueInfo");
 
 const FINAL = ["completed", "cancelled", "no-show"];
+
+// A booking is expired when it is still "waiting" or "serving" but its day has passed.
+function isExpired(booking) {
+  return booking.queueDate < todayInCairo() && !FINAL.includes(booking.status);
+}
 
 // Finds a booking and makes sure it belongs to the logged-in customer.
 // Returns the booking, or null if the ID is invalid, it does not exist, or it belongs to someone else.
@@ -97,14 +102,15 @@ async function cancelMyBooking(req, res) {
   }
 }
 
-// DELETE /api/my-bookings/:id — remove a finished booking (completed, cancelled, no-show) from the history
+// DELETE /api/my-bookings/:id — remove a finished booking (completed, cancelled, no-show)
+// or an expired one (its day has passed) from the history
 async function deleteMyBooking(req, res) {
   try {
     const booking = await findOwnBooking(req.params.id, req.user.id);
     if (!booking) {
       return res.status(404).json({ message: "Booking not found" });
     }
-    if (!FINAL.includes(booking.status)) {
+    if (!FINAL.includes(booking.status) && !isExpired(booking)) {
       return res.status(400).json({ message: "Only finished bookings can be removed. Cancel it first." });
     }
     await Booking.findByIdAndDelete(booking._id);
