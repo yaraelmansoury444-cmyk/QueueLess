@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const Business = require("../models/Business");
 const Booking = require("../models/Booking");
+const { todayInCairo } = require("../utils/dates");
 
 // Finds a business and makes sure it belongs to the logged-in owner.
 // Returns the business, or null if the ID is invalid, it does not exist, or it belongs to someone else.
@@ -143,7 +144,8 @@ async function toggleQueue(req, res) {
 }
 
 // DELETE /api/businesses/:id — delete the owner's business.
-// Not allowed while customers are still waiting or being served.
+// Not allowed while customers are still waiting or being served today or on a later day.
+// Waiting bookings from past days have expired, so they do not block it.
 async function deleteBusiness(req, res) {
   try {
     const business = await findOwnBusiness(req.params.id, req.user.id);
@@ -152,7 +154,8 @@ async function deleteBusiness(req, res) {
     }
     const activeBookings = await Booking.countDocuments({
       business: business._id,
-      status: { $in: ["waiting", "serving"] }
+      status: { $in: ["waiting", "serving"] },
+      queueDate: { $gte: todayInCairo() } // "YYYY-MM-DD" texts compare like dates
     });
     if (activeBookings > 0) {
       return res.status(400).json({
