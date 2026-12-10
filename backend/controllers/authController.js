@@ -23,11 +23,11 @@ async function register(req, res) {
     if (name.length > 60) {
       return res.status(400).json({ message: "Name must be at most 60 characters" });
     }
-    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+$/.test(email)) {
       return res.status(400).json({ message: "Please enter a valid email" });
     }
-    if (typeof password !== "string" || password.length < 6 || password.length > 100) {
-      return res.status(400).json({ message: "Password must be 6 to 100 characters" });
+    if (typeof password !== "string" || password.length > 100) {
+      return res.status(400).json({ message: "Password must be at most 100 characters" });
     }
     if (role && role !== "customer" && role !== "businessOwner") {
       return res.status(400).json({ message: "Role must be customer or businessOwner" });
