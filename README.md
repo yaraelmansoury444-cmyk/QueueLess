@@ -61,29 +61,39 @@ Customers use QueueLess to find businesses, book a place in a queue, and follow 
 
 ## 5. Data model
 
+Every queue belongs to one business on one day (`queueDate`, Cairo time). Queue numbers start at 1 for each business every day.
+
 ### User
 
 ```js
 const userSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  email: { type: String, required: true, unique: true },
+  name: { type: String, required: true, trim: true, maxlength: 60 },
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 254 },
   password: { type: String, required: true }, // stored hashed, never as plain text
   role: {
-  type: String,
-  enum: ["customer", "businessOwner"],
-  default: "customer"
-}
+    type: String,
+    enum: ["customer", "businessOwner"],
+    default: "customer"
+  }
 });
 ```
+
 ### Business
 
 ```js
 const businessSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  category: { type: String, required: true },
-  description: { type: String },
-  location: { type: String, required: true },
-  openingHours: { type: String },
+  name: { type: String, required: true, trim: true, maxlength: 80 },
+  category: { type: String, required: true, trim: true, maxlength: 50 },
+  description: { type: String, trim: true, maxlength: 500 },
+  location: { type: String, required: true, trim: true, maxlength: 120 },
+  openingHours: { type: String, trim: true, maxlength: 100 },
+  services: [{ type: String, trim: true, maxlength: 40 }],
+  // Customers can only book while the queue is open.
+  isQueueOpen: { type: Boolean, default: true },
+  // About how long one customer takes, used for the waiting-time estimate.
+  avgServiceMinutes: { type: Number, min: 1, max: 240, default: 10 },
+  // Optional: the most bookings allowed per day. Empty means no limit.
+  maxQueueSize: { type: Number, min: 1, max: 1000 },
   owner: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
@@ -91,7 +101,9 @@ const businessSchema = new mongoose.Schema({
   }
 }, { timestamps: true });
 ```
+
 ### Booking
+
 ```js
 const bookingSchema = new mongoose.Schema({
   customer: {
@@ -104,16 +116,51 @@ const bookingSchema = new mongoose.Schema({
     ref: "Business",
     required: true
   },
+  // Kept so the customer's history still shows the name if the business is deleted.
+  businessName: { type: String },
   queueNumber: { type: Number, required: true },
+  // The day of the queue, as "YYYY-MM-DD" in Cairo time. Numbers start at 1 every day.
+  queueDate: { type: String, required: true, match: /^\d{4}-\d{2}-\d{2}$/ },
+  // When the booking was made.
   bookingDate: { type: Date, default: Date.now },
   status: {
     type: String,
-    enum: ["waiting", "serving", "completed", "cancelled"],
+    enum: ["waiting", "serving", "completed", "cancelled", "no-show"],
     default: "waiting"
   },
+  cancelledBy: { type: String, enum: ["customer", "owner"] },
+  // The estimate at the moment of booking. The live estimate is calculated
+  // every time bookings are read (see utils/queueInfo.js).
   estimatedWaitingTime: { type: Number, default: 0 }
 }, { timestamps: true });
+
+// The same queue number can never be given twice in one business's queue on one day.
+bookingSchema.index({ business: 1, queueDate: 1, queueNumber: 1 }, { unique: true });
+
+// Only one customer can be "serving" in one business's queue on one day.
+bookingSchema.index(
+  { business: 1, queueDate: 1 },
+  { unique: true, partialFilterExpression: { status: "serving" }, name: "one_serving_per_queue" }
+);
 ```
+
+### QueueCounter
+
+Hands out the queue numbers 1, 2, 3… for one business on one day, so two customers booking at the same moment never get the same number.
+
+```js
+// One counter per business per day. It hands out queue numbers 1, 2, 3...
+// MongoDB increases "seq" in a single step ($inc), so two customers booking
+// at the same moment can never get the same number.
+const queueCounterSchema = new mongoose.Schema({
+  business: { type: mongoose.Schema.Types.ObjectId, ref: "Business", required: true },
+  queueDate: { type: String, required: true }, // "YYYY-MM-DD" (Cairo time)
+  seq: { type: Number, default: 0 }
+});
+
+queueCounterSchema.index({ business: 1, queueDate: 1 }, { unique: true });
+```
+
 ## 6. Run it locally
 
 ### Back end
